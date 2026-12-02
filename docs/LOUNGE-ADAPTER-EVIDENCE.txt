@@ -1,0 +1,24 @@
+EKKK adapter evidence · 2026-11-26
+
+Public HTTPS sources fetched successfully:
+https://ekkk.app/lounge/
+https://ekkk.app/lounge/multi.js
+
+SHA256 of inspected responses (not redistributed):
+{
+  "lounge.html": "0036558673ed417b8a43f15f5f6d13728caaf035ea52b0af1089107ba885b99a",
+  "multi.js": "57eb880f02e8f26da176666a5b800306772829370b369677774fca8311b114e6"
+}
+
+Source functions verified: logLine, fillLog, whoAttr, insertChatRow, chatRowText.
+Root: #dock > .mlog
+Live text: :scope > .ml, author :scope > b, body :scope > .mtx.
+IDs: row.dataset.cid; row.dataset.at; author.dataset.u / dataset.av.
+Original: row.dataset.original || row.dataset.src || body.textContent.
+Exclude: old, cap, emo, exm, stk, mdiv, own overlay.
+
+These are verified against publicly fetched source, not guessed selectors.
+Live authenticated lounge reception has NOT been tested.
+A fixture and adapter tests cover the observed structure separately.
+Private whispers, photos, stickers, voice captions and non-text events are excluded.
+Room key uses origin+pathname; query-based room identities are not distinguished.

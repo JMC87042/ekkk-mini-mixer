@@ -1,0 +1,50 @@
+무료 한국어 로컬 TTS 검토 (2026-11-26 공개 자료 확인)
+
+선정: Supertonic 3
+공개 소스: https://github.com/supertone-oss-archive/supertonic
+리비전: 1e9799e964ea4c0dad7cde993b65c3c813a7b373
+모델: https://huggingface.co/supertone-oss-archive/supertonic-3
+리비전: aafc6e32416a594460b32413efc49d7fe4ce6d46
+코드 MIT / 모델 BigScience OpenRAIL-M. 무료 사용·재배포 허용과 함께
+Section 5 / Attachment A 사용 제한을 준수해야 합니다. 라이선스 전문을 포함했습니다.
+앱 설치 프로그램에는 모델을 내장하지 않으며 사용자 동의 후 원본 공개 저장소에서
+고정 리비전을 내려받습니다. 수정된 upstream 소스에는 변경 고지를 추가했습니다.
+원본 프로젝트는 현재 아카이브 상태이므로 유지보수/지원이 보장되지 않습니다.
+
+실제 다운로드/해시 검사한 파일: models.lock.json 참조.
+남성 M1~M5 / 여성 F1~F5 10개 스타일 프로필. 모델 자체는 하나입니다.
+목표 20종 대비 10종 부족. 추가 목표 이름을 허위로 붙이지 않았습니다.
+모든 프로필로 한국어 PCM/WAV를 실제 생성했습니다. 영어/일본어는 F1으로 생성 검사했습니다.
+자연스러움·억양·호흡은 객관적/청취 평가가 남았습니다. 스타일 이름을 품질 보증으로 쓰지 않습니다.
+CPU 기본, ONNX intra-op 스레드 최대 2개. GPU 패키지는 포함하지 않았습니다.
+
+비교: Supertonic 2
+https://huggingface.co/Supertone/supertonic-2
+한국어/영어 등 5개 언어, 코드 MIT / 모델 OpenRAIL-M을 공개 모델 카드에서 확인했습니다.
+v3가 같은 공개 인터페이스로 일본어까지 지원하므로 이번 구현에는 v3를 선택했습니다.
+원본 벤치마크의 성능은 이 사용자 PC의 성능으로 간주하지 않았습니다.
+
+비교: MeloTTS
+https://github.com/myshell-ai/MeloTTS
+README에서 한국어와 CPU 실시간 사용, 코드 MIT를 확인했습니다.
+각 모델/사전·전처리 자산 라이선스와 Windows 설치·속도·RAM은 직접 검증하지 못했습니다.
+PyTorch와 언어 전처리 의존성 부담 및 Windows 경량 배포 관점에서 이번 번들에서는 제외했습니다.
+별도 실행 성능을 측정하거나 동일 조건 비교를 완료했다고 주장하지 않습니다.
+
+비교: Piper
+https://github.com/OHF-Voice/piper1-gpl
+현재 엔진은 GPL 계열이며 개별 음성의 라이선스가 따로 있습니다.
+검토한 자료만으로 재배포 가능한 충분한 한국어 사람 음성을 확보하지 못했습니다.
+한국어 모델이 절대로 없다고 주장하지 않으며 이번 구현에 포함하지 않았습니다.
+
+대체: Windows System.Speech
+OS에 설치된 음성을 WAV 스트림으로 만들어 지정 WASAPI 장치에 출력합니다.
+별도 비용이 없으나 자연스러움과 음성 개수는 설치된 Windows 언어팩에 의존합니다.
+브라우저 SpeechSynthesis는 출력 분리를 보장하지 못하므로 사용하지 않습니다.
+
+측정 한계
+Linux CPU 테스트에서 짧은 한국어 문장 첫 합성은 2.20초(모델 로딩 포함),
+후속 프로필은 0.54~0.77초, 출력은 3.26~3.92초 음성이었습니다.
+프로세스 최고 working set 약 722MiB. CPU 스레드 제한, 필요 시 로딩 및 2분 유휴 후
+세션 해제를 구현했습니다. GPU는 사용하지 않았습니다.
+이는 Windows/GTX1660/게임·DAW 병행 환경의 지연·RAM·VRAM 보장이 아닙니다.

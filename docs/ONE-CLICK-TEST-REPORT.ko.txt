@@ -1,0 +1,59 @@
+BAT 통합 설치 추가 검증 · 2026-11-26
+
+PowerShell 구문·모의 설치 흐름·실제 파일 해시 검사 23개 통과.
+설치 EXE 해시 불일치/파일 누락/설치 종료 코드 오류/라이선스 거절/다운로드 실패/모델 손상 때 완료나 자동 실행으로 진행하지 않는지 검사했습니다.
+공백이 있는 설치 경로와 NSIS /S 및 마지막 /D= 인수 전달도 검사했습니다.
+라이선스 동의는 최초 1회이며 브라우저 확장 등록은 사용자 직접 수행합니다.
+
+검사 환경: Linux의 PowerShell 7.4.13. Windows 설치 호출은 대역 함수로 검사했습니다.
+Windows PowerShell 5.1의 BAT 실행, 실제 NSIS 설치 및 실제 오디오 장치 동작은 이 환경에서 검증하지 못했습니다.
+기존 앱의 Windows/라운지/YouTube 실제 서비스/에코 미검증 상태는 동일합니다.
+
+원본 결과:
+PASS: PowerShell parse: build.ps1
+PASS: PowerShell parse: install-all.ps1
+PASS: PowerShell parse: install-models.ps1
+PASS: PowerShell parse: make-one-click-package.ps1
+PASS: PowerShell parse: make-uninstall-manifest.ps1
+[1/5] 설치 EXE 무결성 확인
+[2/5] 앱 설치 (관리자 권한 불필요)
+[3/5] 무료 음성 모델 설치 / 기존 모델 검사
+[4/5] 전체 모델 SHA256 최종 확인
+[5/5] 완료
+앱과 남성 5개 / 여성 5개 AI 음성 프로필을 설치했습니다.
+Chrome/Edge 확장은 한 번 직접 등록해야 합니다. 안내문을 엽니다.
+확장 폴더: /tmp/ekkk-oneclick-5f5e2f6e20d145bc991d19f721f48d39/74b00d485faa4cf9a41d9b8ab129e18c/user name with spaces/app/extension
+PASS: One consent → app install → model install → full verify → launch → extension guide
+[1/5] 설치 EXE 무결성 확인
+[2/5] 앱 설치 (관리자 권한 불필요)
+[3/5] 무료 음성 모델 설치 / 기존 모델 검사
+[4/5] 전체 모델 SHA256 최종 확인
+[5/5] 완료
+앱과 남성 5개 / 여성 5개 AI 음성 프로필을 설치했습니다.
+Chrome/Edge 확장은 한 번 직접 등록해야 합니다. 안내문을 엽니다.
+확장 폴더: /tmp/ekkk-oneclick-5f5e2f6e20d145bc991d19f721f48d39/74b00d485faa4cf9a41d9b8ab129e18c/user name with spaces/app/extension
+PASS: NoLaunch never starts app or opens guide
+[1/5] 설치 EXE 무결성 확인
+PASS: Tampered equal-length EXE is rejected before execution
+PASS: Rejected EXE cannot reach installer
+PASS: Missing payload is an actionable error
+[1/5] 설치 EXE 무결성 확인
+PASS: License cancellation stops installation
+PASS: No files installed after declined license
+PASS: Nonzero NSIS exit code propagates as failure
+PASS: Silent switch and unquoted last /D= preserve destination with spaces
+[1/5] 설치 EXE 무결성 확인
+[2/5] 앱 설치 (관리자 권한 불필요)
+[3/5] 무료 음성 모델 설치 / 기존 모델 검사
+PASS: Download failure stops the success path
+PASS: Failed model install never auto-starts app
+[1/5] 설치 EXE 무결성 확인
+[2/5] 앱 설치 (관리자 권한 불필요)
+PASS: Missing installed EXE prevents model install
+PASS: Installer did not silently succeed without payload
+PASS: Running app blocks install without forced termination
+PASS: Every model file and revision are verified using real SHA256
+PASS: Incomplete/corrupt model cannot pass completion
+PASS: Wrong model revision rejected
+PASS: Model paths cannot escape the model directory
+RESULT: 23 one-click checks passed; Windows NSIS/BAT execution is NOT tested here.

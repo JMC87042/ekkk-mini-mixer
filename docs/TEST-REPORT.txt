@@ -1,0 +1,90 @@
+EKKK Mini Mixer v1.0.0 검증 결과 (2026-11-26)
+최종 디자인: 사용자 요청에 따라 라벤더를 제거하고 펄 실버/중성 회색으로 변경.
+
+1. 소스 개발
+완료: 독립 Windows WPF 앱, Core/TTS 라이브러리, Chrome/Edge MV3 확장,
+독립 fixture, 모델 설치기, 자동 빌드 스크립트, NSIS 설치기, 수동 GitHub Actions 설정.
+기존 프로젝트가 없어 신규 소스를 작성했습니다. GitHub 업로드나 Actions 실행은 하지 않았습니다.
+제공된 저장소가 없으며 사용자 계정에 유료 서비스·자동 작업을 만들지 않았습니다.
+
+2. 자동 검사: 총 74개 통과
+- .NET 핵심/로컬 HTTP/오디오 DSP/실제 모델 합성: 53개.
+  중복 ID·동일 문장 신규 이벤트·fallback ID·시간/길이 경계·배정 유지·설정 손상 복구,
+  원문 비저장·투명도 공식·gain 비율·직렬 대기열·사용자 취소·최대 길이·만료 처리,
+  실제 Kestrel 서버의 키 인증·Origin 차단·잘못된 JSON/입력 거부,
+  실제 오디오 버스의 부드러운 gain·정지 취소·스테레오 보존·합산 리미터·리샘플링,
+  NaN/Infinity 오디오의 미터 오염 방지, 실제 한국어 10개 프로필·영어·일본어 합성.
+- JS DOM 어댑터: 12개.
+  원문·계정/세션 ID·본인 표시·old/cap/emo/exm/stk/mdiv 제외,
+  과거 기준점·동일 문장 신규 전송·DOM 재삽입·루트 교체/재접속.
+- Chromium 145 실제 MV3 브라우저: 8개.
+  초기 과거 메시지 미전달, 실제 content script → service worker → 인증된 HTTP 전달,
+  동일 문장 다른 메시지 ID, 시스템 제외, 비선택 탭 차단, 중지 스위치,
+  확장 팝업 로드 및 공식 YouTube IFrame API 명령 배선.
+  브라우저 검사의 HTTP 수신 서버는 fixture용이며 실서비스 라운지 수신 검사가 아닙니다.
+  YouTube 명령 배선 검사에는 결정적인 API stub을 사용했습니다. 실제 영상 재생은 아닙니다.
+- 네트워크 socket(2) 호출을 ENETUNREACH로 차단한 별도 프로세스: 1개.
+  로컬 한국어 합성 44.1kHz / 173,476 samples 생성 성공.
+  strace -f trace=network / inject=socket:error=ENETUNREACH 사용.
+  외부 API 없이 로컬 모델만으로 PCM을 생성함을 확인했습니다.
+
+3. 무료 음성 모델과 실제 확보 음성 수
+Supertonic 3 고정 리비전의 모든 필요 파일을 실제 다운로드하고 SHA256을 검사했습니다.
+남성 M1~M5 5개 / 여성 F1~F5 5개 스타일 프로필로 각각 한국어 WAV를 생성했습니다.
+학습 모델 10개가 아니라 단일 모델의 서로 다른 공개 음성 스타일 10개입니다.
+목표 20종 중 10종 미확보. 다른 변조를 별개 모델로 세지 않았습니다.
+음성 자연스러움·억양·한국어 발음의 청취 품질 평가는 아직 하지 못했습니다.
+설치기와 앱은 코드 MIT/모델 OpenRAIL-M 조건을 표시하고 원문 라이선스를 포함합니다.
+
+4. Windows 빌드
+.NET SDK 8.0.428 / Windows x64 self-contained cross-publish 성공.
+최종 WPF XAML을 포함해 컴파일 성공. Windows용 EXE, .NET/WPF/ASP.NET 런타임과
+ONNX Runtime 네이티브 DLL을 포함한 포터블 디렉터리를 만들었습니다.
+Windows runner에서 실행한 빌드가 아니라 Linux에서 Windows 타깃으로 생성한 결과입니다.
+설치 EXE는 NSIS 3.11로 생성합니다. 코드 서명은 제공하지 않습니다.
+
+5. 실제 Windows 실행 및 출력
+미검증: Windows 10/11 GUI 실행, WASAPI 실제 endpoint 열거/출력, 기본 장치 변경,
+Custom 분리/재연결, 같은 장치 합산 청취, FLAC 디코더, 트레이·단축키·클릭 통과,
+마우스/투명도, 캡처 제외, 다중 모니터/DPI, 설치·제거 실제 실행.
+DSP 알고리즘의 통과가 하드웨어 동작 보장을 뜻하지 않습니다.
+Default/Custom 코드와 테스트 버튼·연결 끊김 안전 중지는 구현했습니다.
+
+6. 실제 EKKK 라운지
+https://ekkk.app/lounge/ 및 /lounge/multi.js를 HTTPS로 가져와 공개 코드의
+logLine/fillLog/insertChatRow/whoAttr/chatRowText 구조를 확인했습니다.
+선택자는 추측이 아니지만, 로그인한 라운지의 실제 새 채팅 수신은 미검증입니다.
+실제 서비스 어댑터와 fixture를 분리했고 증거 해시는 LOUNGE-ADAPTER-EVIDENCE.txt에 있습니다.
+
+7. 음악/YouTube
+로컬 음악 재생·재생목록·gain/뮤트·반복/셔플·위치 코드를 구현했습니다.
+MP3/WAV/FLAC 실제 Windows 재생은 미검증입니다.
+별도 WebView2 영상 창에서 공식 IFrame Player API 제어를 구현했습니다.
+실제 YouTube/광고/임베드 허용/서비스 제한과 Windows WebView2 재생은 미검증입니다.
+YouTube Custom 독립 출력, PCM 미터/리미터는 미지원이며 UI에 명시했습니다.
+숨김 영상 재생·광고 차단·오디오 추출·유료 API는 없습니다.
+
+8. 선택적 VoiceMeeter / 상대방 수신 / 에코
+VoiceMeeter 전용 필수 의존성이나 강제 라우팅이 없습니다.
+기본은 두 채널 Windows Default이며 외부 송출을 자동 시작하지 않습니다.
+실제 VoiceMeeter 연결, 상대방 음악 수신, TTS 비송출, 에코/이중 송출 검증은 하지 못했습니다.
+앱은 마이크/loopback을 캡처하지 않고 음성 자막도 제외하지만 외부 프로그램의 피드백
+검출 또는 자동 송출 제어는 제공하지 않습니다. 사용자 직접 라우팅 및 수신자 확인이 필요합니다.
+
+9. 성능
+Linux CPU에서 짧은 한국어 문장 합성을 측정했습니다. 대략 첫 합성 2~2.5초,
+후속 0.5~0.8초 / 출력 3.26~3.92초, 전체 테스트 최고 working set 약 721MiB.
+모델 필요 시 로딩, intra-op 최대 2스레드, 2분 유휴 후 모델 세션 해제를 구현했습니다.
+Windows/GTX1660 6GB/게임·DAW 병행의 지연·CPU·RAM·VRAM은 미측정입니다.
+장시간 메모리 누수 테스트도 미완료입니다. GPU 가속은 미지원이며 GPU를 요구하지 않습니다.
+
+10. 기타 미지원과 알려진 한계
+- 목표 20개 중 실제 10개 음성 스타일.
+- 수동 창 리사이즈와 크기 저장. 현재 기본 너비 248px 고정, 높이는 채팅으로 조절.
+- 외부 라운지의 음악만/음악+TTS/송출 중지 자동 모드, 외부 라우팅 자동 검사.
+- Guest 세션 ID의 재접속 영속성, ID 없는 동명이인 구분.
+- query 파라미터로만 구분되는 방의 별도 식별.
+- 언어 자동 감지, GPU 가속, YouTube Custom/오디오 PCM 취득.
+
+실제 사용자 PC에서 남은 검수는 WINDOWS-ACCEPTANCE.txt를 따르세요.
+자동 검사 원본 로그는 test-results/에 포함되어 있습니다.

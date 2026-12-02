@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><title>YouTube · EKKK · v1.0.0 · 수정판 6</title><style>html,body{margin:0;background:#181B20;color:#E3E7EC;font:13px system-ui;height:100%;overflow:hidden}#player{width:100%;height:calc(100% - 74px)}#player.empty{display:grid;place-content:center;text-align:center;background:#EDF0F3;color:#68737F;box-sizing:border-box;padding:24px;font-size:16px}footer{height:74px;padding:8px 12px;box-sizing:border-box}button{padding:5px 13px;border:1px solid #727C89;border-radius:8px;background:#E5E9EF;color:#303A46;cursor:pointer}#hint{margin:6px 0;font-size:11px;color:#BEC9D5}a{color:#BEC9D5}</style><div id="player"></div><footer><button id="start">▶ 재생</button> <button id="pause">Ⅱ 일시정지</button> <span>공식 YouTube 플레이어 · v1.0.0 · 수정판 6</span><p id="hint">플레이어 준비 중… 광고와 영상별 재생 제한은 원본 정책을 따릅니다.</p></footer><script>
+let player,playerReady=false,pendingPlay=false,pendingVolume=100;
+const id=new URLSearchParams(location.search).get('v');
+const send=data=>window.chrome?.webview?.postMessage(data);
+const diagnostic=message=>{document.querySelector('#hint').textContent=message;send({kind:'diagnostic',message});};
+window.ekkkCommand=(method,value)=>{
+ if(method==='playVideo')pendingPlay=true;if(method==='pauseVideo')pendingPlay=false;
+ if(method==='setVolume')pendingVolume=Math.max(0,Math.min(100,Number(value)||0));
+ if(!playerReady)return;
+ switch(method){case'playVideo':player.playVideo();break;case'pauseVideo':player.pauseVideo();break;case'setVolume':player.setVolume(pendingVolume);break;case'seekTo':player.seekTo(value,true);break;}
+};
+document.querySelector('#start').onclick=()=>{if(!playerReady)diagnostic('플레이어가 준비되면 재생합니다. 계속 준비 중이면 창의 새로고침을 눌러 주세요.');window.ekkkCommand('playVideo');};
+document.querySelector('#pause').onclick=()=>window.ekkkCommand('pauseVideo');
+function onYouTubeIframeAPIReady(){if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;player=new YT.Player('player',{videoId:id,playerVars:{playsinline:1,origin:location.origin,autoplay:0,widget_referrer:location.origin},events:{onReady:()=>{playerReady=true;player.setVolume(pendingVolume);document.querySelector('#hint').textContent='재생 버튼으로 시작하세요. 영상의 공식 컨트롤도 사용할 수 있습니다.';send({kind:'ready'});if(pendingPlay)player.playVideo();},onAutoplayBlocked:()=>diagnostic('브라우저가 자동 재생을 막았습니다. 이 화면 아래의 ▶ 재생 또는 영상 안의 재생 버튼을 직접 눌러 주세요.'),onStateChange:e=>{send({kind:'state',state:e.data});if(e.data===0)send({kind:'ended'});},onError:e=>{diagnostic('YouTube 재생 오류 '+e.data+' · 제한된 영상은 브라우저로 열어 주세요.');send({kind:'error',code:e.data});}}});}
+if(/^[A-Za-z0-9_-]{11}$/.test(id||'')){const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.onerror=()=>diagnostic('YouTube 연결에 실패했습니다. 인터넷·광고 차단 설정을 확인하고 새로고침해 주세요.');document.body.append(script);setTimeout(()=>{if(!playerReady)diagnostic('YouTube 응답을 기다리고 있습니다. 계속 멈추면 새로고침 또는 브라우저로 열기를 사용하세요.');},20000);}else{const empty=document.querySelector('#player');empty.className='empty';empty.textContent='위 주소창에 YouTube 영상 주소를 붙여 넣으세요.';document.querySelector('#hint').textContent='영상을 선택하면 공식 플레이어가 여기에 표시됩니다.';document.querySelector('#start').disabled=true;document.querySelector('#pause').disabled=true;}
+setInterval(()=>{if(playerReady&&player?.getCurrentTime)send({kind:'info',position:player.getCurrentTime(),duration:player.getDuration(),title:player.getVideoData()?.title||'YouTube'});},1000);
+</script></html>

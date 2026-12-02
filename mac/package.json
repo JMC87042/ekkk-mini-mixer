@@ -1,0 +1,1 @@
+{"name":"ekkk-mini-mixer","productName":"EKKK Mini Mixer","version":"1.0.0","private":true,"description":"EKKK Mini Mixer for macOS","main":"main.cjs","license":"MIT","dependencies":{"ws":"8.23.0"},"scripts":{"test":"node --test test/*.test.mjs"}}

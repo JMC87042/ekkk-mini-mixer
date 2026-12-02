@@ -1,0 +1,17 @@
+{
+  "site": "https://ekkk.app/",
+  "files": [
+    {
+      "source": "https://ekkk.app/favicon.png?v=3",
+      "file": "Ekkk-64.png",
+      "sha256": "8aa2cff207e2ea87669e529008acc1a734b3f522d097e4ef961bb70a41050491"
+    },
+    {
+      "source": "https://ekkk.app/apple-touch-icon.png?v=3",
+      "file": "Ekkk-180.png",
+      "sha256": "06088db96b3e201cf871d9ebebd5cba86999ce986e477bbf3fdfc179dc3ccf09"
+    }
+  ],
+  "conversion": "Original PNG bytes packaged into a multi-frame Windows ICO without redrawing or resizing.",
+  "usage": "User-requested personal companion app branding. EKKK artwork/trademarks remain with their owners and are excluded from the application MIT license."
+}

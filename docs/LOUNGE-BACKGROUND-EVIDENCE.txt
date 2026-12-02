@@ -1,0 +1,6 @@
+Source: https://ekkk.app/lounge/multi.js
+Date: 2026-11-26
+SHA256: 57eb880f02e8f26da176666a5b800306772829370b369677774fca8311b114e6
+Verified exported update( dt ) and status getter; hidden-page adapter calls existing update(0) only.
+{"exportsUpdate": true, "updateFunction": true, "statusGetter": true}
+Authenticated real lounge background reception remains unverified.

@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "EKKK Mini Mixer · 로컬 채팅 연결",
+  "version": "1.0.2",
+  "description": "라운지의 새 텍스트 채팅만 내 PC의 Mini Mixer로 전달합니다. 채팅을 외부 서버로 전송하지 않습니다.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:18764/*",
+    "https://ekkk.app/lounge/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://ekkk.app/lounge/*",
+        "http://127.0.0.1:18764/fixture*"
+      ],
+      "js": [
+        "adapter.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "minimum_chrome_version": "116"
+}

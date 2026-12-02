@@ -1,0 +1,7 @@
+EKKK icon artwork / trademark notice
+
+The two-character icon is sourced from https://ekkk.app/ at the user's request for this personal companion app.
+Original sources: /favicon.png?v=3 and /apple-touch-icon.png?v=3.
+Artwork and trademarks remain the property of their respective owners.
+They are not relicensed under the application MIT license.
+This companion application is independent and is not an official EKKK application.

@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/__pycache__/
+dist/
+models/
+*.user
+.vs/
+.DS_Store
+.env
+.env.*
+**/settings.json
+**/settings.corrupt.json
+*.ekkk-update.tmp

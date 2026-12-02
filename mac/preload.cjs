@@ -1,0 +1,3 @@
+const {contextBridge,ipcRenderer}=require('electron');
+const methods=new Set(['state','settings','minimize','close','restore','patch','user','key','copy-key','regenerate-key','extension','install-models','test','files','next','previous','ended','youtube','youtube-play','youtube-pause','speech-done']);
+contextBridge.exposeInMainWorld('ekkk',{call:(method,value)=>{if(!methods.has(method))return Promise.reject(Error('Unknown action'));return ipcRenderer.invoke('ekkk',method,value);},on:(name,callback)=>{if(!['state','track','speech','speech-stop'].includes(name))return;ipcRenderer.on(name,(_event,value)=>callback(value));}});

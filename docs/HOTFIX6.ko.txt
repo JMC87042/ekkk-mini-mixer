@@ -1,0 +1,12 @@
+EKKK Mini Mixer · v1.0.0 · 수정판 6
+
+버전 표시를 추가한 전체 설치본입니다.
+- Windows 믹서 하단과 설정, YouTube 창 제목 및 플레이어 하단에 버전을 표시합니다.
+- macOS 믹서 하단과 설정, YouTube 창에 버전을 표시합니다.
+- Windows / macOS 전체 ZIP 이름에 Hotfix6를 포함합니다. 맥은 Apple Silicon(arm64)과 Intel(x64)을 구분합니다.
+- 공유 화면·투명도·음악 재생 동작은 변경하지 않았습니다. Windows의 수정판 5 YouTube Custom 차단 제거를 포함합니다.
+- 기존 음성과 설정은 유지합니다. Windows: Install.bat / macOS: Install.command.
+
+Windows 자체 포함 빌드와 패키지 파일 무결성을 확인합니다.
+macOS는 첫 시험판이며 실제 맥 실행은 확인하지 못했습니다.
+YouTube 실영상 재생은 이 환경의 YouTube 연결 제한 때문에 확인하지 못했습니다.

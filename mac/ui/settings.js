@@ -1,0 +1,12 @@
+const $=id=>document.getElementById(id),call=(...args)=>window.ekkk.call(...args).catch(e=>{$('error').textContent=e.message;});let state,userSignature='';
+function render(s){state=s;for(const k of ['readOwn','topmost','ducking'])$(k).checked=!!s[k];$('language').value=s.language;$('model-status').textContent=s.modelStatus||(s.modelsReady?'설치 완료':'음성을 먼저 설치해 주세요.');$('install-models').disabled=s.installing;$('error').textContent=s.lastError;
+ const signature=JSON.stringify(s.users);if(signature!==userSignature){userSignature=signature;$('users').replaceChildren();for(const u of s.users){const box=document.createElement('div');box.className='user';const name=document.createElement('strong');name.textContent=u.name;box.append(name);const fields={};
+ const voice=document.createElement('select');for(const id of ['M1','M2','M3','M4','M5','F1','F2','F3','F4','F5']){const option=document.createElement('option');option.value=id;option.textContent=id[0]==='M'?'남성 '+id.slice(1):'여성 '+id.slice(1);voice.append(option);}voice.value=u.voice;fields.voice=voice;
+ const add=(label,input)=>{const row=document.createElement('label'),text=document.createElement('span');text.textContent=label;row.append(text,input);box.append(row);};add('목소리',voice);
+ for(const [key,label,min,max,step] of [['volume','볼륨',0,100,1],['speed','속도',.8,1.2,.05],['pitch','음높이',-2,2,.1]]){const input=document.createElement('input');Object.assign(input,{type:'range',min,max,step,value:u[key]});fields[key]=input;add(label,input);}
+ const muted=document.createElement('input');muted.type='checkbox';muted.checked=u.muted;fields.muted=muted;add('음소거',muted);for(const input of Object.values(fields))input.onchange=()=>call('user',{key:u.key,voice:fields.voice.value,volume:+fields.volume.value,speed:+fields.speed.value,pitch:+fields.pitch.value,muted:fields.muted.checked});$('users').append(box);}}
+}
+window.ekkk.on('state',render);call('state').then(s=>s&&render(s));call('key').then(k=>{$('key').value=k||'';});
+for(const method of ['copy-key','extension','install-models','test','restore'])$(method).onclick=()=>call(method);
+$('regenerate-key').onclick=()=>{if(confirm('기존 확장 연결이 끊어집니다. 키를 재발급할까요?'))call('regenerate-key').then(k=>{$('key').value=k||'';});};
+for(const k of ['readOwn','topmost','ducking'])$(k).onchange=()=>call('patch',{[k]:$(k).checked});$('language').onchange=()=>call('patch',{language:$('language').value});
