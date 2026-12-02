@@ -1,0 +1,102 @@
+name: Build release installers (manual, public only)
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: publish-hotfix6
+  cancel-in-progress: false
+env:
+  TAG: v1.0.0-hotfix6
+jobs:
+  preflight:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - name: Require an existing draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+  build:
+    needs: preflight
+    if: github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows
+            arch: x64
+          - os: macos-15
+            platform: mac
+            arch: arm64
+          - os: macos-15
+            platform: mac
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build Windows installer
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          choco install nsis --no-progress -y
+          if ($LASTEXITCODE -notin @(0,3010)) { throw 'NSIS installation failed' }
+          $env:Path += ';C:\Program Files (x86)\NSIS'
+          ./scripts/build.ps1 -Installer
+          if ($LASTEXITCODE) { throw 'Windows build failed' }
+          Copy-Item dist/EKKK-Mini-Mixer-1.0.0-OneClick.zip dist/EKKK-Mini-Mixer-1.0.0-Full-Windows-Hotfix6.zip
+          Get-FileHash dist/EKKK-Mini-Mixer-1.0.0-Full-Windows-Hotfix6.zip -Algorithm SHA256
+          gh release upload $env:TAG dist/EKKK-Mini-Mixer-1.0.0-Full-Windows-Hotfix6.zip -R $env:GITHUB_REPOSITORY --clobber
+          if ($LASTEXITCODE) { throw 'Windows upload failed' }
+      - name: Build and upload Mac installer
+        if: matrix.platform == 'mac'
+        env:
+          MAC_ARCH: ${{ matrix.arch }}
+        run: |
+          python3 mac/build-mac.py --arch "$MAC_ARCH"
+          shasum -a 256 "dist/EKKK-Mini-Mixer-1.0.0-Full-Mac-$MAC_ARCH-Hotfix6.zip"
+          gh release upload "$TAG" "dist/EKKK-Mini-Mixer-1.0.0-Full-Mac-$MAC_ARCH-Hotfix6.zip" -R "$GITHUB_REPOSITORY" --clobber
+  publish:
+    needs: build
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify downloads and publish
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.zip' -D release
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,zipfile
+          root=Path('release')
+          names=['EKKK-Mini-Mixer-1.0.0-Full-Windows-Hotfix6.zip','EKKK-Mini-Mixer-1.0.0-Full-Mac-arm64-Hotfix6.zip','EKKK-Mini-Mixer-1.0.0-Full-Mac-x64-Hotfix6.zip']
+          lines=[]
+          for name in names:
+              p=root/name
+              with zipfile.ZipFile(p) as z:
+                  if z.testzip() is not None:raise RuntimeError('Corrupt ZIP: '+name)
+              lines.append(hashlib.file_digest(p.open('rb'),'sha256').hexdigest()+'  '+name)
+          (root/'SHA256SUMS.txt').write_text('\n'.join(lines)+'\n')
+          PY
+          gh release upload "$TAG" release/SHA256SUMS.txt -R "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft=false --latest

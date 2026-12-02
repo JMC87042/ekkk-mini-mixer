@@ -73,7 +73,8 @@ cd ..
 ```
 
 Windows 설치 스크립트와 모델 잠금 목록은 `scripts/`, `models.lock.json`에 있습니다.
-자동 Actions 실행은 없으며, 수동 Windows 워크플로도 공개 저장소에서만 실행하도록 구성했습니다.
+자동 Actions 실행은 없습니다. 수동 워크플로는 공개 저장소의 표준 러너에서만 실행하도록 구성했습니다.
+`Build release installers`는 기존 초안 릴리스에 설치 파일과 SHA256을 올린 후 공개합니다. 별도 Actions 아티팩트 저장은 사용하지 않습니다.
 
 ### macOS 앱 패키징
 
