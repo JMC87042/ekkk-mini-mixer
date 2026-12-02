@@ -10,8 +10,8 @@ foreach ($relative in $files) {
   $lines += ('Delete "$INSTDIR\'+$safe+'"')
 }
 $directories=Get-ChildItem $full -Recurse -Directory | Sort-Object { $_.FullName.Length } -Descending
-foreach ($directory in $directories) {
-  $safe=$directory.FullName.Substring($full.Length+1).Replace('/','\').Replace('$','$$').Replace('"','$\"')
+foreach ($installedDirectory in $directories) {
+  $safe=$installedDirectory.FullName.Substring($full.Length+1).Replace('/','\').Replace('$','$$').Replace('"','$\"')
   $lines += ('RMDir "$INSTDIR\'+$safe+'"')
 }
 Set-Content $manifest -Value $lines -Encoding UTF8

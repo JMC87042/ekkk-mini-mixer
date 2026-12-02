@@ -58,6 +58,7 @@ jobs:
           choco install nsis --no-progress -y
           if ($LASTEXITCODE -notin @(0,3010)) { throw 'NSIS installation failed' }
           $env:Path += ';C:\Program Files (x86)\NSIS'
+          ./tests/uninstall-manifest.test.ps1
           ./scripts/build.ps1 -Installer
           if ($LASTEXITCODE) { throw 'Windows build failed' }
           Copy-Item dist/EKKK-Mini-Mixer-1.0.0-OneClick.zip dist/EKKK-Mini-Mixer-1.0.0-Full-Windows-Hotfix6.zip
